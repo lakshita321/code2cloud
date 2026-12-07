@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  # Scrape Code2Cloud 3-Node Backend Cluster Replicas
+  - job_name: 'code2cloud-backend-cluster'
+    metrics_path: '/metrics'
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['backend-1:3000', 'backend-2:3000', 'backend-3:3000']
+        labels:
+          environment: 'production'
+          service: 'code2cloud-api-cluster'
+
+  # Self-monitor Prometheus
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+

@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # ----------------------------------------------------------------------------
+  # Nginx Layer-7 Load Balancer (Port 3000)
+  # ----------------------------------------------------------------------------
+  nginx-lb:
+    image: nginx:alpine
+    container_name: code2cloud-backend-lb
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./deploy/nginx/backend-lb.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend-1
+      - backend-2
+      - backend-3
+      - prometheus
+      - grafana
+    networks:
+      - backend-net
+
+  # ----------------------------------------------------------------------------
+  # Backend Replica 1 (Node.js + Express API)
+  # ----------------------------------------------------------------------------
+  backend-1:
+    build: ./server
+    container_name: code2cloud-backend-1
+    restart: always
+    env_file: ./server/.env
+    environment:
+      - PORT=3000
+      - REPLICA_ID=backend-replica-1
+    networks:
+      - backend-net
+
+  # ----------------------------------------------------------------------------
+  # Backend Replica 2 (Node.js + Express API)
+  # ----------------------------------------------------------------------------
+  backend-2:
+    build: ./server
+    container_name: code2cloud-backend-2
+    restart: always
+    env_file: ./server/.env
+    environment:
+      - PORT=3000
+      - REPLICA_ID=backend-replica-2
+    networks:
+      - backend-net
+
+  # ----------------------------------------------------------------------------
+  # Backend Replica 3 (Node.js + Express API)
+  # ----------------------------------------------------------------------------
+  backend-3:
+    build: ./server
+    container_name: code2cloud-backend-3
+    restart: always
+    env_file: ./server/.env
+    environment:
+      - PORT=3000
+      - REPLICA_ID=backend-replica-3
+    networks:
+      - backend-net
+
+  # ----------------------------------------------------------------------------
+  # Prometheus Telemetry Collector (Port 9090)
+  # ----------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: code2cloud-prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - backend-net
+
+  # ----------------------------------------------------------------------------
+  # Grafana Observability Dashboards (Port 3001 / /grafana/)
+  # ----------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: code2cloud-grafana
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/grafana/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - backend-net
+
+networks:
+  backend-net:
+    driver: bridge
