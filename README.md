@@ -375,6 +375,6 @@ For SSL termination, EC2 topology, and CI/CD container rollouts, refer to **[DEP
 
 <div align="center">
 
-Built by **[Amaan Khan](https://github.com/Amaan-sde)** &bull; Live at **[code2cloud.online](https://code2cloud.online)**
+Live at **[code2cloud.online](https://code2cloud.online)**
 
 </div>
