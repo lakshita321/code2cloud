@@ -109,7 +109,7 @@ const apiLimiter = rateLimit({
 });
 
 app.get('/', (req, res) => {
-    res.send('Hello World');
+    res.send('hey');
 });
 
 // Prometheus Scrape Endpoint
